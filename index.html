@@ -37,9 +37,9 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
 header{display:flex;align-items:center;justify-content:flex-end;padding:18px 0 12px}
 .icon-btn{width:46px;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--surface2);color:var(--accent-text);display:grid;place-items:center;cursor:pointer}
 .icon-btn svg{width:22px;height:22px}
-.tools{display:flex;gap:10px}
+.tools{display:flex;gap:10px;position:relative;z-index:80}
 .langwrap{position:relative}
-.menu{position:absolute;right:0;top:56px;z-index:5;min-width:168px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 12px 30px #0006}
+.menu{position:absolute;right:0;top:56px;z-index:90;min-width:168px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 12px 30px #0006}
 .menu[hidden]{display:none}
 .menu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--text);font:600 16px inherit;font-family:inherit;padding:12px 14px;border-radius:10px;cursor:pointer}
 .menu button[aria-checked="true"]{background:var(--accent-soft);color:var(--accent-text)}
@@ -351,7 +351,7 @@ body.editing [data-ek]{outline:1px dashed var(--accent-text);outline-offset:3px;
  .app:not(#detail)>.seg button::before{content:"";width:20px;height:20px;flex:none;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
 }
 @media (max-width:359px){.app:not(#detail)>.seg button{font-size:10px;letter-spacing:-.2px}}
-@media (max-width:899px){body.aud .app{padding-bottom:16px}body.aud .seg{margin-top:12px}body.aud #audit h2{margin-top:14px}}
+
 #au{scrollbar-width:thin;scrollbar-color:var(--accent) transparent;padding-right:10px}
 @supports not (scrollbar-color:auto){#au::-webkit-scrollbar{width:5px}#au::-webkit-scrollbar-track{background:transparent}#au::-webkit-scrollbar-thumb{background:var(--accent);border-radius:99px}}
 #au{display:block;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:linear-gradient(var(--line),var(--line)) 8px 0/2px 100% no-repeat local}
@@ -376,14 +376,82 @@ body.editing [data-ek]{outline:1px dashed var(--accent-text);outline-offset:3px;
 .app .banner{position:relative;margin-top:-60px;padding:30px 24px;text-align:center;border-radius:24px;border:1px solid var(--line);background:radial-gradient(circle at 0 100%,#22b8ff33,transparent 55%),radial-gradient(circle at 100% 0,#7c5cf055,transparent 60%),var(--surface);box-shadow:0 14px 34px #0003}
 .app .banner .hero{padding:0;max-width:none}
 .app .banner .hero p{margin:10px auto 0;max-width:640px}
+.app .banner .hero{display:grid}
+.app .banner .hero p{grid-column:1;grid-row:2}
+.app .banner .hero p.off{visibility:hidden}
 @media (min-width:900px){.app .banner{margin-top:-40px;padding:22px 28px}}
 </style>
-<div class="top"><div class="wrap">
-  <header>
-    <div class="tools"><div class="langwrap"><button class="icon-btn" id="lang" aria-label="Idioma" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9S14.5 18.3 12 21c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z"/></svg></button><div class="menu" id="menu" role="menu" hidden><button role="menuitemradio" aria-checked="true" data-l="pt">Português</button><button role="menuitemradio" aria-checked="false" data-l="en">English</button><button role="menuitemradio" aria-checked="false" data-l="es">Español</button></div></div>
-    <button class="icon-btn" id="theme" aria-label="Alternar tema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button></div>
-  </header>
-</div></div>
+<style>
+:root{--barh:64px}
+#tbar{position:fixed;top:0;left:0;right:0;z-index:10;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;height:calc(var(--barh) + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 18px 0;background:transparent;transition:background-color .2s}
+#tbar.solid{background:var(--hero-from)}
+#tbar .tools{margin-left:auto;z-index:auto}
+#tbname{min-width:0;flex:1 1 auto;font-weight:800;font-size:18px;letter-spacing:-.3px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none}
+#tbar.named #tbname{opacity:1;transform:none}
+.top{overflow:visible!important;padding-bottom:calc(var(--bh,90px) + 14px)}
+.top header{height:var(--barh);padding:0!important;margin:0}
+.top .wrap{padding-bottom:0!important}
+.app .banner{margin-top:calc(-1*var(--bh,90px))!important}
+/* setas redondas nas laterais dos carrosséis */
+.cwrap{position:relative}
+.cwrap>.cnav{position:absolute;top:50%;z-index:3;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px #0003;opacity:.92;transform:translateY(-50%);transition:background-color .18s,color .18s,border-color .18s,transform .18s,opacity .18s,box-shadow .18s}
+.cwrap>.cnav.prev{left:-12px}
+.cwrap>.cnav.next{right:-12px}
+.cwrap>.cnav svg{width:18px;height:18px}
+.cwrap>.cnav:disabled{opacity:.35;cursor:default;box-shadow:none}
+.cwrap>.cnav:not(:disabled):active{transform:translateY(-50%) scale(.95)}
+.cwrap>.cnav:not(:disabled):focus-visible{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff);outline:2px solid var(--cyan);outline-offset:2px}
+@media (hover:hover){.cwrap>.cnav:not(:disabled):hover{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff);opacity:1;transform:translateY(-50%) scale(1.1);box-shadow:0 6px 20px #7c5cf088}}
+@media (min-width:700px){.cwrap>.cnav{width:46px;height:46px}.cwrap>.cnav.prev{left:-23px}.cwrap>.cnav.next{right:-23px}.cwrap>.cnav svg{width:22px;height:22px}}
+@media (prefers-reduced-motion:reduce){.cwrap>.cnav{transition:none}}
+
+@media (min-width:700px){#tbar{padding-left:32px;padding-right:32px}}
+@media (min-width:900px){#tbar{left:248px}}
+@media (prefers-reduced-motion:reduce){#tbar,#tbname{transition:none}}
+.slide .body>.chips{display:none}
+.infob{position:absolute;top:20px;right:22px;width:34px;height:34px;padding:0;border-radius:50%;border:1.5px solid var(--accent);background:var(--surface2);color:var(--accent-text);font:800 18px/1 system-ui,sans-serif;display:grid;place-items:center;cursor:pointer;z-index:3}
+.infob[aria-expanded="true"]{background:var(--accent);color:var(--on-accent)}
+.infob{transition:background-color .15s,color .15s,transform .15s}
+@media (hover:hover){.infob:hover{background:var(--accent);color:var(--on-accent);transform:scale(1.08)}}
+.slide .body:has(>.iacts)>.infob{right:116px;top:22px;width:30px;height:30px;font-size:16px}
+.infopop{position:absolute;top:64px;left:16px;right:16px;z-index:6;box-sizing:border-box;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;box-shadow:0 14px 34px #0004}
+.infopop[hidden]{display:none}
+.infoh{font-weight:800;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.infopop{max-height:calc(100% - 80px);overflow:auto;overscroll-behavior:contain}
+.infopop .chips{display:flex;margin-top:8px;gap:6px}
+.infopop .chips span{font-size:13px;padding:4px 10px}
+/* dica ao passar o mouse (desktop) e modal ao clicar */
+body:not(.editing) .infopop{display:none!important}
+.infotip{position:fixed;z-index:1200;box-sizing:border-box;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 14px 34px #0004;pointer-events:none}
+.infotip .chips,.imodal .chips{display:flex;flex-wrap:wrap;margin-top:10px;gap:6px}
+.infotip .chips span,.imodal .chips span{font-size:13px;padding:4px 10px}
+.imodal{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,6,20,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.imodal-box{position:relative;box-sizing:border-box;width:100%;max-width:520px;max-height:calc(100vh - 32px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 24px 60px #0007}
+.imodal-box .infoh{padding-right:44px}
+.imodal-t{font-weight:800;font-size:22px;letter-spacing:-.4px;color:var(--text);margin-top:6px;line-height:1.2}
+.imodal-box .chips{margin-top:14px;gap:8px}
+.imodal-box .chips span{font-size:14px;padding:6px 12px}
+.imodal-x{position:absolute;top:14px;right:14px;width:34px;height:34px;padding:0 0 2px;border-radius:50%;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 22px/1 system-ui,sans-serif;cursor:pointer;display:grid;place-items:center;transition:background-color .15s,color .15s}
+.imodal-x:hover,.imodal-x:focus-visible{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+
+.atitle{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
+.atitle h2{margin-bottom:0}
+.asub{color:var(--muted);font-size:15px;font-weight:600}
+@media (max-width:899px){
+#au.tl{gap:8px;padding-left:24px}
+#au .slide.tip{padding:10px 14px;border-radius:18px}
+#au .slide.tip>.tag{font-size:10.5px;padding:4px 10px;letter-spacing:.8px}
+#au .slide.tip>h3{font-size:16px;line-height:1.25;margin:6px 0 0;letter-spacing:-.2px;padding-right:62px}
+#au .slide.tip>p.meta{font-size:13px;margin-top:2px;line-height:1.3}
+#au .slide.tip::before{top:20px}
+#au .slide.tip>.iacts{top:8px;right:10px}
+body.aud #audit p.lead{font-size:14.5px;line-height:1.4;margin:4px 0 8px}
+}
+
+</style>
+<div id="tbar"><span id="tbname" aria-hidden="true"></span><div class="tools"><div class="langwrap"><button class="icon-btn" id="lang" aria-label="Idioma" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9S14.5 18.3 12 21c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z"/></svg></button><div class="menu" id="menu" role="menu" hidden><button role="menuitemradio" aria-checked="true" data-l="pt">Português</button><button role="menuitemradio" aria-checked="false" data-l="en">English</button><button role="menuitemradio" aria-checked="false" data-l="es">Español</button></div></div>
+    <button class="icon-btn" id="theme" aria-label="Alternar tema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button></div></div>
+<div class="top"><div class="wrap"><header></header></div></div>
 
 <div class="app">
   <div class="banner"><button type="button" class="icon-btn bedit" id="bedit" aria-label="Editar banner" title="Editar banner" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
@@ -391,6 +459,7 @@ body.editing [data-ek]{outline:1px dashed var(--accent-text);outline-offset:3px;
   <section class="hero">
     <h1>Patric Eudes</h1>
     <p>Desenvolvedor full stack em formação em Segurança da Informação, com base em infraestrutura. Zero Trust: nunca confie, sempre verifique.</p>
+    <p id="hp-audit" class="off" aria-hidden="true">Histórico profissional: registro formal das funções exercidas ao longo da carreira, para facilitar a visualização da trajetória.</p>
   </section>
   </div>
   <div class="stats track" id="c0">
@@ -413,16 +482,16 @@ body.editing [data-ek]{outline:1px dashed var(--accent-text);outline-offset:3px;
     <h2>Minha trajetória</h2>
     <p hidden class="lead">Comecei na elétrica, passei pela TI e pela rede, e hoje desenvolvo soluções. Em cada etapa o fio condutor foi o mesmo: <b>verificar antes de confiar</b>.</p>
     <div class="ctl" data-car="c3"><span>6 etapas</span>
-      <div class="nav"><button data-d="-1" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button><button data-d="1" aria-label="Próxima"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button></div>
-    </div>
-    <div class="track" id="c3">
-      <article class="slide tip"><span class="tag">A BASE</span><h3>Fundação em campo</h3><p class="meta">Metrô-RJ, shoppings e galerias</p><p>Minha base veio da elétrica: mais de 30 quiosques no Metrô-RJ, além de trabalhos em shoppings e galerias. Dali avancei para a TI em campo, atuando com backup, migração de dados e suporte.</p></article>
-      <article class="slide tip"><span class="tag">03/2023 – 07/2024</span><h3>Técnico de informática</h3><p class="meta">3AM IT Services · Itaú · TJMG · MPRJ</p><p>Execução de rollout de SSDs, gestão do inventário de ativos, migração de dados e homologação de imagens corporativas.</p></article>
+      </div>
+    <div class="cwrap" data-nav="c3"><button type="button" class="cnav prev" data-d="-1" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button><div class="track" id="c3">
+      <article class="slide tip"><span class="tag">A BASE</span><h3>Eletricista predial e residencial</h3><p class="meta">Metrô-RJ, shoppings e galerias</p><p>Minha base veio da elétrica: mais de 30 quiosques no Metrô-RJ, além de trabalhos em shoppings e galerias. Dali avancei para a TI em campo, atuando com backup, migração de dados e suporte.</p></article>
+      <article class="slide tip"><span class="tag">03/2023 – 07/2024</span><h3>Técnico de informática</h3><p class="meta">3AM IT Services · Itaú · TJMG · MPRJ</p><p>Execução de rollout de SSDs, desktops mini PCs Lenovo e notebooks Lenovo, com instalação e implementação dos equipamentos, gestão do inventário de ativos, migração de dados, backup do zero e homologação de imagens corporativas.</p></article>
       <article class="slide tip"><span class="tag">10/2024 – 08/2025</span><h3>Técnico de campo N2</h3><p class="meta">IT2B Tecnologia e Serviços · alocado no MPRJ</p><p>Entrega do projeto de rollout de SSDs antes do prazo e, após isso, mais de 4.000 chamados resolvidos dentro do SLA, com menos de 100 fora do prazo, em atendimento direto a membros e servidores. Também treinava os novos técnicos.</p></article>
       <article class="slide tip"><span class="tag">09/2025 – 11/2026</span><h3>Instalador júnior de infraestrutura</h3><p class="meta">Centauro Engenharia de Sistemas · alocado no MPRJ</p><p>Vistorias técnicas prediais, certificação de cabeamento estruturado com Fluke em mais de 10 prédios, controle de qualidade das instalações e elaboração de relatórios técnicos. Também treinava os técnicos.</p></article>
       <article class="slide tip"><span class="tag">11/2026 – HOJE</span><h3>Supervisor administrativo e desenvolvedor</h3><p class="meta">IC Supply Engenharia · alocado no MPRJ</p><p>Supervisão administrativa aliada ao desenvolvimento: identifico as necessidades da equipe e as transformo em soluções com Power Apps, Power Automate e Python.</p></article>
       <article class="slide tip"><span class="tag">O PRÓXIMO PASSO</span><h3>Segurança da informação</h3><p class="meta">Graduação em andamento</p><p>Meu objetivo é atuar como desenvolvedor full stack, criando soluções que já nascem em conformidade, com visão de auditoria e de atualização contínua. Na bagagem: Cisco (Hacker Ético), Hackers do Bem e mais de 50 certificações CommScope.</p></article>
     </div>
+    <button type="button" class="cnav next" data-d="1" aria-label="Próxima"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button></div>
     <div class="dots" data-for="c3"></div>
     <button type="button" class="addp" id="addt-c3" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar etapa</button>
     <button type="button" class="addp" id="rest-c3" hidden>Restaurar excluídos</button>
@@ -431,9 +500,8 @@ body.editing [data-ek]{outline:1px dashed var(--accent-text);outline-offset:3px;
   <div class="panel" id="proj" hidden>
     <h2>Projetos em destaque</h2>
     <div class="ctl" data-car="c1"><span>4 projetos</span>
-      <div class="nav"><button data-d="-1" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button><button data-d="1" aria-label="Próximo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button></div>
-    </div>
-    <div class="track" id="c1">
+      </div>
+    <div class="cwrap" data-nav="c1"><button type="button" class="cnav prev" data-d="-1" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button><div class="track" id="c1">
       <article class="slide">
         <div class="thumb"><span class="blk"></span><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></span><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg><span class="blk dim"></span><span class="lock">Código privado</span></div>
         <div class="body"><span class="tag">SAAS MULTI-TENANT</span><h3>ReguaMax</h3>
@@ -449,11 +517,6 @@ body.editing [data-ek]{outline:1px dashed var(--accent-text);outline-offset:3px;
           <span class="btn semlink">Demonstração</span></div>
       </article>
       <article class="slide">
-        <div class="thumb"><span class="blk"></span><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3Z"/></svg></span><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg><span class="blk dim"></span><span class="lock">Em breve</span></div>
-        <div class="body"><span class="tag">EM BREVE</span><h3>Estúdio</h3>
-          <span class="btn ghost" aria-disabled="true">Em breve</span></div>
-      </article>
-      <article class="slide">
         <div class="thumb"><span class="blk"></span><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.4 2.4-2.6-.6-.6-2.6Z"/></svg></span><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg><span class="blk dim"></span><span class="lock">Em breve</span></div>
         <div class="body"><span class="tag">EM BREVE</span><h3>Gestão de ferramental</h3>
           <p>Controle de ferramentas por unidade e por técnico, com repasse, aceite e aprovações.</p>
@@ -461,6 +524,7 @@ body.editing [data-ek]{outline:1px dashed var(--accent-text);outline-offset:3px;
           <span class="btn ghost" aria-disabled="true">Em breve</span></div>
       </article>
     </div>
+    <button type="button" class="cnav next" data-d="1" aria-label="Próximo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button></div>
     <div class="dots" data-for="c1"></div>
     <button type="button" class="addp" id="addp" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar projeto</button>
     <button type="button" class="addp" id="restp" hidden>Restaurar excluídos</button>
@@ -470,9 +534,8 @@ body.editing [data-ek]{outline:1px dashed var(--accent-text);outline-offset:3px;
   <div class="panel" id="faco" hidden>
     <h2>O que eu faço</h2>
     <div class="ctl" data-car="c2"><span>9 áreas</span>
-      <div class="nav"><button data-d="-1" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button><button data-d="1" aria-label="Próxima"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button></div>
-    </div>
-    <div class="track" id="c2">
+      </div>
+    <div class="cwrap" data-nav="c2"><button type="button" class="cnav prev" data-d="-1" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button><div class="track" id="c2">
       <article class="slide tip"><span class="tag">SEGURANÇA</span><h3>Segurança da informação</h3><p>Em formação na área, com foco em Zero Trust, integridade de dados (HMAC) e criptografia (AES-256). Nos meus projetos aplico isolamento entre tenants, 2FA e trilha de auditoria imutável (SHA-256).</p></article>
       <article class="slide tip"><span class="tag">DETECÇÃO E TESTES</span><h3>Detecção e testes de segurança</h3><p>Uso armadilhas (honeypots) para detectar acessos indevidos e suítes de testes de segurança para validar o isolamento entre tenants.</p></article>
       <article class="slide tip"><span class="tag">SUPORTE E INFRA</span><h3>Suporte e infraestrutura</h3><p>Mais de 4.000 chamados de suporte N2 resolvidos dentro do SLA, além de vistorias prediais e projetos de campo em bancos e tribunais.</p></article>
@@ -483,6 +546,7 @@ body.editing [data-ek]{outline:1px dashed var(--accent-text);outline-offset:3px;
       <article class="slide tip"><span class="tag">BANCO E DEPLOY</span><h3>Banco de dados e deploy</h3><p>PostgreSQL com migrações e backup, ambientes de demo e produção separados, e deploy na nuvem (Render, e estudando Google Cloud).</p></article>
       <article class="slide tip"><span class="tag">AUTOMAÇÃO</span><h3>Automação de processos</h3><p>Levanto a necessidade da equipe e crio a solução: apps em Power Apps com SharePoint (chamados e avisos), fluxos no Power Automate e scripts em Python.</p></article>
     </div>
+    <button type="button" class="cnav next" data-d="1" aria-label="Próxima"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button></div>
     <div class="dots" data-for="c2"></div>
     <button type="button" class="addp" id="addt-c2" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar área</button>
     <button type="button" class="addp" id="rest-c2" hidden>Restaurar excluídos</button>
@@ -490,16 +554,15 @@ body.editing [data-ek]{outline:1px dashed var(--accent-text);outline-offset:3px;
 
   <div class="panel" id="audit" hidden>
     <div class="ahead">
-    <h2>Auditoria</h2>
-    <p class="lead">Cada função que já exerci, do primeiro trabalho até hoje. A lista continua crescendo.</p>
+    <div class="atitle"><h2>Auditoria</h2><span class="asub">Profissões exercidas</span></div>
     <div class="ctl" data-car="au"><span>5 registros</span></div>
     </div>
     <div class="tl" id="au">
       <article class="slide tip"><span class="tag">11/2026 – HOJE</span><h3>Supervisor administrativo e desenvolvedor</h3><p class="meta">IC Supply Engenharia · alocado no MPRJ</p><p>Supervisão administrativa aliada ao desenvolvimento: identifico as necessidades da equipe e as transformo em soluções com Power Apps, Power Automate e Python.</p></article>
       <article class="slide tip"><span class="tag">09/2025 – 11/2026</span><h3>Instalador júnior de infraestrutura</h3><p class="meta">Centauro Engenharia de Sistemas · alocado no MPRJ</p><p>Vistorias prediais, certificação de cabeamento com Fluke em mais de 10 prédios e relatórios técnicos. Também treinava os técnicos.</p></article>
       <article class="slide tip"><span class="tag">10/2024 – 08/2025</span><h3>Técnico de campo N2</h3><p class="meta">IT2B Tecnologia e Serviços · alocado no MPRJ</p><p>Entrega do projeto de rollout de SSDs antes do prazo e, após isso, mais de 4.000 chamados resolvidos dentro do SLA, em atendimento direto a membros e servidores. Também treinava os novos técnicos.</p></article>
-      <article class="slide tip"><span class="tag">03/2023 – 07/2024</span><h3>Técnico de informática</h3><p class="meta">3AM IT Services · Itaú · TJMG · MPRJ</p><p>Execução de rollout de SSDs, gestão do inventário de ativos, migração de dados e homologação de imagens corporativas.</p></article>
-      <article class="slide tip"><span class="tag">A BASE</span><h3>Fundação em campo</h3><p class="meta">Metrô-RJ, shoppings e galerias</p><p>Elétrica em mais de 30 quiosques no Metrô-RJ, shoppings e galerias, e a transição para a TI em campo.</p></article>
+      <article class="slide tip"><span class="tag">03/2023 – 07/2024</span><h3>Técnico de informática</h3><p class="meta">3AM IT Services · Itaú · TJMG · MPRJ</p><p>Execução de rollout de SSDs, desktops mini PCs Lenovo e notebooks Lenovo, com instalação e implementação dos equipamentos, gestão do inventário de ativos, migração de dados, backup do zero e homologação de imagens corporativas.</p></article>
+      <article class="slide tip"><span class="tag">A BASE</span><h3>Eletricista predial e residencial</h3><p class="meta">Metrô-RJ, shoppings e galerias</p><p>Elétrica em mais de 30 quiosques no Metrô-RJ, shoppings e galerias, e a transição para a TI em campo.</p></article>
     </div>
     <button type="button" class="addp" id="addt-au" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar registro</button>
     <button type="button" class="addp" id="rest-au" hidden>Restaurar excluídos</button>
@@ -561,14 +624,14 @@ body.editing [data-ek]{outline:1px dashed var(--accent-text);outline-offset:3px;
 (function(){var t=document.getElementById('au'),p=document.getElementById('audit');
 function fit(){document.body.classList.toggle('aud',!p.hidden);if(p.hidden)return;var r=t.getBoundingClientRect(),app=p.closest('.app');
  var rest=p.getBoundingClientRect().bottom-r.bottom+(parseFloat(getComputedStyle(app).paddingBottom)||0);
- var h=Math.max(220,Math.floor(innerHeight-(r.top+scrollY)-rest))+'px';if(t.style.maxHeight!==h)t.style.maxHeight=h}
+ var h=Math.max(220,Math.floor(innerHeight-(r.top+scrollY)-rest))+'px';t.style.maxHeight='none'}
 addEventListener('resize',fit);document.addEventListener('click',function(){setTimeout(fit,0)});
 if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(fit)}).observe(document.body);fit()})();
 </script>
 <script>
 function setup(id){
  var tr=document.getElementById(id), ctl=document.querySelector('[data-car="'+id+'"]'),
-  btns=ctl?ctl.querySelectorAll("[data-d]"):[], dots=document.querySelector('[data-for="'+id+'"]'), n=[].filter.call(tr.children,function(c){return !c.hidden}).length, cur=0;
+  btns=document.querySelectorAll('[data-nav="'+id+'"] [data-d]'), dots=document.querySelector('[data-for="'+id+'"]'), n=[].filter.call(tr.children,function(c){return !c.hidden}).length, cur=0;
  tr._re=function(){n=[].filter.call(tr.children,function(c){return !c.hidden}).length;dots.innerHTML=Array(last()+2).join("<i></i>");ui()};function last(){var k=Math.max(1,Math.round(tr.clientWidth/w()));return Math.max(0,n-k)}tr._re();
  function w(){var c=[].filter.call(tr.children,function(c){return !c.hidden})[0]||tr.children[0];return c.getBoundingClientRect().width+14}
  function ui(){if(btns.length){btns[0].disabled=cur<=0;btns[1].disabled=cur>=last()}
@@ -586,7 +649,7 @@ var tabs=document.querySelectorAll(".seg button");
 tabs.forEach(function(b){b.onclick=function(){
  if(document.body.classList.contains('in-detail')){closeDetail();try{history.pushState(null,'',location.pathname+location.search)}catch(e){location.hash=''}window.scrollTo(0,0)}
  tabs.forEach(function(x){x.setAttribute("aria-selected",x===b)});
- ["hist","proj","faco","audit","contato"].forEach(function(p){document.getElementById(p).hidden=(p!==b.dataset.p)});["c1","c2","c3"].forEach(function(id){var t=document.getElementById(id);if(t&&t._re)t._re()});
+ ["hist","proj","faco","audit","contato"].forEach(function(p){document.getElementById(p).hidden=(p!==b.dataset.p)});var __ha=document.getElementById('hp-audit'),__hm=document.querySelector('.banner .hero p');if(__ha&&__hm){var __a=(b.dataset.p==='audit');__ha.classList.toggle('off',!__a);__ha.setAttribute('aria-hidden',String(!__a));__hm.classList.toggle('off',__a);__hm.setAttribute('aria-hidden',String(__a))}["c1","c2","c3"].forEach(function(id){var t=document.getElementById(id);if(t&&t._re)t._re()});
  if(b.dataset.p==="faco"&&!inited.c2){setup("c2");inited.c2=true}
 }});
 var T={
@@ -637,17 +700,25 @@ var T={
 "Automação de processos":["Process automation","Automatización de procesos"],
 "Apps em Power Apps com listas do SharePoint para controle de chamados e avisos.":["Power Apps with SharePoint lists to manage tickets and announcements.","Apps en Power Apps con listas de SharePoint para el control de tickets y avisos."]
 };
-var orig=new Map();
-function setLang(l){
+var T2={"11/2026 – HOJE":["11/2026 – TODAY","11/2026 – HOY"],"Histórico profissional: registro formal das funções exercidas ao longo da carreira, para facilitar a visualização da trajetória.":["Professional history: a formal record of the roles held throughout my career, to make my career path easier to follow.","Historial profesional: registro formal de las funciones ejercidas a lo largo de la carrera, para facilitar la visualización de la trayectoria."],"Destaques":["Highlights","Destacados"],"Profissões exercidas":["Professions held","Profesiones ejercidas"],"Eletricista predial e residencial":["Building and residential electrician","Electricista predial y residencial"],"Patric Eudes": ["Patric Eudes", "Patric Eudes"], "Desenvolvedor full stack em formação em Segurança da Informação, com base em infraestrutura. Zero Trust: nunca confie, sempre verifique.": ["Full stack developer studying Information Security, with an infrastructure background. Zero Trust: never trust, always verify.", "Desarrollador full stack en formación en Seguridad de la Información, con base en infraestructura. Zero Trust: nunca confíes, siempre verifica."], "CHAMADOS NO SLA": ["TICKETS WITHIN SLA", "TICKETS DENTRO DEL SLA"], "REDES CERTIFICADAS": ["CERTIFIED NETWORKS", "REDES CERTIFICADAS"], "prédios": ["buildings", "edificios"], "QUIOSQUES NO METRÔ-RJ": ["KIOSKS AT RIO METRO", "QUIOSCOS EN EL METRO DE RÍO"], "SISTEMAS PRÓPRIOS": ["OWN SYSTEMS", "SISTEMAS PROPIOS"], "Trajetória": ["Career", "Trayectoria"], "Minha trajetória": ["My career", "Mi trayectoria"], "Comecei na elétrica, passei pela TI e pela rede, e hoje desenvolvo soluções. Em cada etapa o fio condutor foi o mesmo:": ["I started in electrical work, moved through IT and networking, and today I build solutions. At every stage the common thread was the same:", "Empecé en la eléctrica, pasé por TI y redes, y hoy desarrollo soluciones. En cada etapa el hilo conductor fue el mismo:"], "verificar antes de confiar": ["verify before trusting", "verificar antes de confiar"], "A BASE": ["THE FOUNDATION", "LA BASE"], "Fundação em campo": ["Field foundation", "Base en campo"], "Metrô-RJ, shoppings e galerias": ["Rio Metro, malls and arcades", "Metro de Río, centros comerciales y galerías"], "Minha base veio da elétrica: mais de 30 quiosques no Metrô-RJ, além de trabalhos em shoppings e galerias. Dali avancei para a TI em campo, atuando com backup, migração de dados e suporte.": ["My foundation came from electrical work: over 30 kiosks at Rio Metro, plus jobs in malls and arcades. From there I moved into field IT, working with backup, data migration and support.", "Mi base vino de la eléctrica: más de 30 quioscos en el Metro de Río, además de trabajos en centros comerciales y galerías. De ahí avancé a TI en campo, con respaldo, migración de datos y soporte."], "Técnico de informática": ["IT technician", "Técnico de informática"], "Execução de rollout de SSDs, desktops mini PCs Lenovo e notebooks Lenovo, com instalação e implementação dos equipamentos, gestão do inventário de ativos, migração de dados, backup do zero e homologação de imagens corporativas.": ["Rollout execution for SSDs, Lenovo mini PC desktops and Lenovo notebooks, with equipment installation and deployment, asset inventory management, data migration, backup from scratch and corporate image approval.", "Ejecución de rollout de SSD, equipos de escritorio mini PC Lenovo y notebooks Lenovo, con instalación e implementación de los equipos, gestión del inventario de activos, migración de datos, backup desde cero y homologación de imágenes corporativas."], "Técnico de campo N2": ["Field technician L2", "Técnico de campo N2"], "IT2B Tecnologia e Serviços · alocado no MPRJ": ["IT2B Tecnologia e Serviços · assigned to MPRJ", "IT2B Tecnologia e Serviços · asignado al MPRJ"], "Entrega do projeto de rollout de SSDs antes do prazo e, após isso, mais de 4.000 chamados resolvidos dentro do SLA, com menos de 100 fora do prazo, em atendimento direto a membros e servidores. Também treinava os novos técnicos.": ["Delivered the SSD rollout project ahead of schedule and then resolved over 4,000 tickets within SLA, with fewer than 100 late, serving staff directly. I also trained new technicians.", "Entrega del proyecto de rollout de SSD antes del plazo y luego más de 4.000 tickets resueltos dentro del SLA, con menos de 100 fuera de plazo, atendiendo directamente a miembros y servidores. También capacitaba a los nuevos técnicos."], "Instalador júnior de infraestrutura": ["Junior infrastructure installer", "Instalador junior de infraestructura"], "Centauro Engenharia de Sistemas · alocado no MPRJ": ["Centauro Engenharia de Sistemas · assigned to MPRJ", "Centauro Engenharia de Sistemas · asignado al MPRJ"], "Vistorias técnicas prediais, certificação de cabeamento estruturado com Fluke em mais de 10 prédios, controle de qualidade das instalações e elaboração de relatórios técnicos. Também treinava os técnicos.": ["Building technical inspections, structured cabling certification with Fluke in over 10 buildings, installation quality control and technical reports. I also trained technicians.", "Inspecciones técnicas de edificios, certificación de cableado estructurado con Fluke en más de 10 edificios, control de calidad de las instalaciones e informes técnicos. También capacitaba a los técnicos."], "Supervisor administrativo e desenvolvedor": ["Administrative supervisor and developer", "Supervisor administrativo y desarrollador"], "IC Supply Engenharia · alocado no MPRJ": ["IC Supply Engenharia · assigned to MPRJ", "IC Supply Engenharia · asignado al MPRJ"], "Supervisão administrativa aliada ao desenvolvimento: identifico as necessidades da equipe e as transformo em soluções com Power Apps, Power Automate e Python.": ["Administrative supervision combined with development: I identify the team's needs and turn them into solutions with Power Apps, Power Automate and Python.", "Supervisión administrativa aliada al desarrollo: identifico las necesidades del equipo y las convierto en soluciones con Power Apps, Power Automate y Python."], "O PRÓXIMO PASSO": ["THE NEXT STEP", "EL PRÓXIMO PASO"], "Graduação em andamento": ["Degree in progress", "Carrera en curso"], "Meu objetivo é atuar como desenvolvedor full stack, criando soluções que já nascem em conformidade, com visão de auditoria e de atualização contínua. Na bagagem: Cisco (Hacker Ético), Hackers do Bem e mais de 50 certificações CommScope.": ["My goal is to work as a full stack developer, building solutions that are compliant from the start, with an audit mindset and continuous updating. Along the way: Cisco (Ethical Hacker), Hackers do Bem and over 50 CommScope certifications.", "Mi objetivo es trabajar como desarrollador full stack, creando soluciones que nacen en conformidad, con visión de auditoría y actualización continua. En mi bagaje: Cisco (Hacker Ético), Hackers do Bem y más de 50 certificaciones CommScope."], "Adicionar etapa": ["Add step", "Agregar etapa"], "Restaurar excluídos": ["Restore deleted", "Restaurar eliminados"], "Plataforma SaaS multi-tenant de gestão para barbearias, com painéis separados por perfil.": ["Multi-tenant SaaS management platform for barbershops, with separate panels per role.", "Plataforma SaaS multi-tenant de gestión para barberías, con paneles separados por perfil."], "Isolamento multi-tenant": ["Multi-tenant isolation", "Aislamiento multi-tenant"], "Auditoria imutável (SHA-256)": ["Immutable audit trail (SHA-256)", "Auditoría inmutable (SHA-256)"], "Conformidade LGPD": ["LGPD compliance", "Cumplimiento LGPD"], "Disponibilidade": ["Availability", "Disponibilidad"], "Rate limit e segredos em env": ["Rate limiting and secrets in env", "Rate limit y secretos en env"], "Ver projeto": ["View project", "Ver proyecto"], "Painel de gestão com perfis de Master e Operador, pensado para órgão público.": ["Management panel with Master and Operator roles, designed for public agencies.", "Panel de gestión con perfiles de Master y Operador, pensado para órganos públicos."], "Em breve": ["Coming soon", "Próximamente"], "EM BREVE": ["COMING SOON", "PRÓXIMAMENTE"], "Estúdio": ["Studio", "Estudio"], "Gestão de ferramental": ["Tooling management", "Gestión de herramental"], "Controle de ferramentas por unidade e por técnico, com repasse, aceite e aprovações.": ["Tool control per unit and per technician, with handover, acceptance and approvals.", "Control de herramientas por unidad y por técnico, con traspaso, aceptación y aprobaciones."], "Custódia": ["Custody", "Custodia"], "Aprovações": ["Approvals", "Aprobaciones"], "Adicionar projeto": ["Add project", "Agregar proyecto"], "Código privado. Para mais detalhes ou uma demonstração,": ["Private code. For more details or a demo,", "Código privado. Para más detalles o una demostración,"], "fale comigo na aba Contato": ["reach out on the Contact tab", "escríbeme en la pestaña Contacto"], "Em formação na área, com foco em Zero Trust, integridade de dados (HMAC) e criptografia (AES-256). Nos meus projetos aplico isolamento entre tenants, 2FA e trilha de auditoria imutável (SHA-256).": ["Studying the field, focused on Zero Trust, data integrity (HMAC) and encryption (AES-256). In my projects I apply tenant isolation, 2FA and an immutable audit trail (SHA-256).", "En formación en el área, con foco en Zero Trust, integridad de datos (HMAC) y criptografía (AES-256). En mis proyectos aplico aislamiento entre tenants, 2FA y trazabilidad de auditoría inmutable (SHA-256)."], "SUPORTE E INFRA": ["SUPPORT & INFRA", "SOPORTE E INFRA"], "Suporte e infraestrutura": ["Support and infrastructure", "Soporte e infraestructura"], "Mais de 4.000 chamados de suporte N2 resolvidos dentro do SLA, além de vistorias prediais e projetos de campo em bancos e tribunais.": ["Over 4,000 L2 support tickets resolved within SLA, plus building inspections and field projects at banks and courts.", "Más de 4.000 tickets de soporte N2 resueltos dentro del SLA, además de inspecciones de edificios y proyectos de campo en bancos y tribunales."], "REDES": ["NETWORKS", "REDES"], "Certificação de redes": ["Network certification", "Certificación de redes"], "Certificação de cabeamento de rede com equipamento Fluke e relatórios de conformidade nos padrões TIA/EIA, em mais de 10 prédios de órgão público.": ["Network cabling certification with Fluke equipment and TIA/EIA compliance reports in over 10 public-agency buildings.", "Certificación de cableado de red con equipo Fluke e informes de conformidad en los estándares TIA/EIA, en más de 10 edificios de un órgano público."], "ELÉTRICA": ["ELECTRICAL", "ELÉCTRICA"], "Elétrica predial e comercial": ["Building and commercial electrical", "Eléctrica predial y comercial"], "Instalações de baixa tensão, quadros de distribuição e aterramento, incluindo mais de 30 quiosques do Metrô-RJ.": ["Low-voltage installations, distribution boards and grounding, including over 30 Rio Metro kiosks.", "Instalaciones de baja tensión, tableros de distribución y puesta a tierra, incluidos más de 30 quioscos del Metro de Río."], "Desenvolvimento full stack com Python (Flask) e SQLAlchemy, do banco de dados à interface, em apps web e mobile.": ["Full stack development with Python (Flask) and SQLAlchemy, from database to interface, in web and mobile apps.", "Desarrollo full stack con Python (Flask) y SQLAlchemy, de la base de datos a la interfaz, en apps web y móviles."], "Levanto a necessidade da equipe e crio a solução: apps em Power Apps com SharePoint (chamados e avisos), fluxos no Power Automate e scripts em Python.": ["I gather the team's needs and build the solution: Power Apps with SharePoint (tickets and notices), Power Automate flows and Python scripts.", "Levanto la necesidad del equipo y creo la solución: apps en Power Apps con SharePoint (tickets y avisos), flujos en Power Automate y scripts en Python."], "Adicionar área": ["Add area", "Agregar área"], "Cada função que já exerci, do primeiro trabalho até hoje. A lista continua crescendo.": ["Every role I've held, from my first job to today. The list keeps growing.", "Cada función que he ejercido, del primer trabajo hasta hoy. La lista sigue creciendo."], "Vistorias prediais, certificação de cabeamento com Fluke em mais de 10 prédios e relatórios técnicos. Também treinava os técnicos.": ["Building inspections, Fluke cabling certification in over 10 buildings and technical reports. I also trained technicians.", "Inspecciones de edificios, certificación de cableado con Fluke en más de 10 edificios e informes técnicos. También capacitaba a los técnicos."], "Entrega do projeto de rollout de SSDs antes do prazo e, após isso, mais de 4.000 chamados resolvidos dentro do SLA, em atendimento direto a membros e servidores. Também treinava os novos técnicos.": ["Delivered the SSD rollout project ahead of schedule and then resolved over 4,000 tickets within SLA, serving staff directly. I also trained new technicians.", "Entrega del proyecto de rollout de SSD antes del plazo y luego más de 4.000 tickets resueltos dentro del SLA, atendiendo directamente a miembros y servidores. También capacitaba a los nuevos técnicos."], "Elétrica em mais de 30 quiosques no Metrô-RJ, shoppings e galerias, e a transição para a TI em campo.": ["Electrical work in over 30 Rio Metro kiosks, malls and arcades, and the move into field IT.", "Eléctrica en más de 30 quioscos del Metro de Río, centros comerciales y galerías, y la transición a TI en campo."], "Adicionar registro": ["Add record", "Agregar registro"], "E-mail": ["Email", "Correo electrónico"], "Editar contato": ["Edit contact", "Editar contacto"], "Novo projeto": ["New project", "Nuevo proyecto"], "Nome": ["Name", "Nombre"], "Etiqueta (ex.: SaaS multi-tenant)": ["Label (e.g. multi-tenant SaaS)", "Etiqueta (ej.: SaaS multi-tenant)"], "Descrição": ["Description", "Descripción"], "Recursos, separados por vírgula": ["Features, comma-separated", "Recursos, separados por coma"], "Publicado": ["Published", "Publicado"], "Link da demonstração (https://...), opcional": ["Demo link (https://...), optional", "Enlace de la demostración (https://...), opcional"], "Cancelar": ["Cancel", "Cancelar"], "Salvar": ["Save", "Guardar"], "Novo item": ["New item", "Nuevo ítem"], "Título": ["Title", "Título"], "Toque em qualquer texto para editar.": ["Tap any text to edit.", "Toca cualquier texto para editar."], "Editar": ["Edit", "Editar"], "Editar banner": ["Edit banner", "Editar banner"], "Subtítulo": ["Subtitle", "Subtítulo"]};for(var __k in T2){if(!T[__k])T[__k]=T2[__k]}
+var PAT=[[/^(\d+) projetos?$/,["$1 projects","$1 proyectos"]],[/^(\d+) etapas?$/,["$1 steps","$1 etapas"]],[/^(\d+) áreas?$/,["$1 areas","$1 áreas"]],[/^(\d+) registros?$/,["$1 records","$1 registros"]],[/^(\d+) avaliaç(?:ão|ões)$/,["$1 reviews","$1 reseñas"]]];
+var ATTR={"Fechar":["Close","Cerrar"],"Mais informações":["More info","Más información"],"Idioma":["Language","Idioma"],"Alternar tema":["Toggle theme","Cambiar tema"],"Editar banner":["Edit banner","Editar banner"],"Anterior":["Previous","Anterior"],"Próxima":["Next","Siguiente"],"Próximo":["Next","Siguiente"]};
+var LK="perfil_lang",curLang="pt";
+function trText(o,l){var k=o.trim();if(!k)return o;var t=T[k];if(t)return o.replace(k,t[l==="en"?0:1]);for(var i=0;i<PAT.length;i++){var m=k.match(PAT[i][0]);if(m)return o.replace(k,k.replace(PAT[i][0],PAT[i][1][l==="en"?0:1]))}return o}
+var orig=new Map(),oattr=new Map(),obs=null;
+function applyLang(){
+ if(obs)obs.disconnect();
  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n,all=[];
- while(n=w.nextNode()){if(!n.parentNode.closest("script,.menu"))all.push(n)}
- all.forEach(function(n){
-  if(!orig.has(n))orig.set(n,n.nodeValue);
-  var o=orig.get(n),k=o.trim(),t=T[k];
-  n.nodeValue=(l==="pt"||!t)?o:o.replace(k,t[l==="en"?0:1]);
- });
- document.documentElement.lang=l==="pt"?"pt-BR":l;
+ while(n=w.nextNode()){if(!n.parentNode.closest("script,style,#pe-bar"))all.push(n)}
+ all.forEach(function(n){var r=orig.get(n);if(!r||n.nodeValue!==r.t){r={o:n.nodeValue,t:n.nodeValue};orig.set(n,r)}
+  var v=curLang==="pt"?r.o:trText(r.o,curLang);if(n.nodeValue!==v)n.nodeValue=v;r.t=v});
+ document.querySelectorAll("[aria-label]").forEach(function(e){var r=oattr.get(e);if(!r||e.getAttribute("aria-label")!==r.t){r={o:e.getAttribute("aria-label"),t:e.getAttribute("aria-label")};oattr.set(e,r)}
+  var a=ATTR[r.o],v=(curLang==="pt"||!a)?r.o:a[curLang==="en"?0:1];if(e.getAttribute("aria-label")!==v)e.setAttribute("aria-label",v);r.t=v});
+ document.documentElement.lang=curLang==="pt"?"pt-BR":curLang;
+ if(obs)obs.observe(document.body,{childList:true,subtree:true,characterData:true});
 }
+function setLang(l){curLang=l;try{localStorage.setItem(LK,l)}catch(e){}applyLang()}
+var __tm=null;obs=new MutationObserver(function(){if(curLang==="pt")return;clearTimeout(__tm);__tm=setTimeout(applyLang,30)});
 var mb=document.getElementById("lang"),mn=document.getElementById("menu");
 function closeMenu(){mn.hidden=true;mb.setAttribute("aria-expanded","false")}
 mb.onclick=function(e){e.stopPropagation();mn.hidden=!mn.hidden;mb.setAttribute("aria-expanded",String(!mn.hidden))};
@@ -655,6 +726,8 @@ mn.onclick=function(e){var b=e.target.closest("[data-l]");if(!b)return;
  mn.querySelectorAll("[data-l]").forEach(function(x){x.setAttribute("aria-checked",String(x===b))});
  setLang(b.dataset.l);closeMenu()};
 document.addEventListener("click",closeMenu);
+try{var __sl=localStorage.getItem(LK);if(__sl==="en"||__sl==="es"){mn.querySelectorAll("[data-l]").forEach(function(x){x.setAttribute("aria-checked",String(x.dataset.l===__sl))});setLang(__sl)}}catch(e){}
+obs.observe(document.body,{childList:true,subtree:true,characterData:true});
 var PROJ={'p-reguamax':{n:'ReguaMax',tag:'SAAS MULTI-TENANT',d:'Plataforma SaaS multi-tenant de gestão para barbearias, com painéis separados por perfil.'},'p-certify':{n:'Certify',tag:'PAINEL DE GESTÃO',d:'Painel de gestão com perfis de Master e Operador, pensado para órgão público.'},'p-ferramental':{n:'Gestão de ferramental',tag:'EM BREVE',d:'Controle de ferramentas por unidade e por técnico, com repasse, aceite e aprovações.'}};
 var BAKED={};
 var dbm=null,asa=null,cur=null,sub='geral',unsub=null,state={},chain=Promise.resolve(),msg='';
@@ -1106,7 +1179,196 @@ body.in-detail .banner .pbanner{display:block}
 .banner .pbanner p{margin:10px auto 0;max-width:640px;color:var(--muted);line-height:1.5}
 #detail .phead{justify-content:center}
 #detail .dsub{margin-top:18px}
+.menu{max-height:70vh;overflow:auto}
 </style>
 <style>.btn.semlink{display:none!important}.slide .acts{flex-wrap:nowrap;column-gap:8px}.slide .acts .btn{white-space:nowrap}</style>
 <style>.slide .body .btn{box-sizing:border-box}.slide .body div:not(.iacts)>.btn{flex:1 1 0;min-width:0;text-align:center;justify-content:center;padding-left:6px;padding-right:6px;font-size:15px}</style>
 <style>#au .slide>p:not(.meta){display:none!important}@media (min-width:900px){#au.tl .slide.tip{display:block;padding-right:110px}}</style>
+
+<script>
+(function(){
+var bar=document.getElementById('tbar'),nm=document.getElementById('tbname'),ban=document.querySelector('.app .banner'),root=document.documentElement;
+function barH(){return bar.getBoundingClientRect().height}
+function sizeBanner(){if(!ban)return;var h=ban.offsetHeight;if(h)root.style.setProperty('--bh',Math.round(h/2)+'px')}
+function titleEl(){var d=document.body.classList.contains('in-detail');return document.querySelector(d?'.banner .pbanner h1':'.banner .hero h1')}
+function upd(){
+ var y=window.pageYOffset||0,h=titleEl();
+ bar.classList.toggle('solid',y>8);
+ var past=false;if(h){var r=h.getBoundingClientRect();past=r.bottom<=barH()+2&&r.height>0}
+ if(past&&h){var t=h.textContent.trim();if(nm.textContent!==t)nm.textContent=t}
+ bar.classList.toggle('named',past);
+}
+function themeColor(){
+ var c=getComputedStyle(root).getPropertyValue('--hero-from').trim()||'#080a18',m=document.querySelector('meta[name="theme-color"]');
+ if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}
+ m.content=c;
+}
+function all(){sizeBanner();upd();themeColor()}
+window.addEventListener('scroll',upd,{passive:true});
+window.addEventListener('resize',all);
+if(window.ResizeObserver&&ban)new ResizeObserver(function(){sizeBanner();upd()}).observe(ban);
+new MutationObserver(function(){setTimeout(all,0)}).observe(root,{attributes:true,attributeFilter:['data-theme']});
+new MutationObserver(function(){upd()}).observe(document.body,{attributes:true,attributeFilter:['class']});
+if(window.matchMedia)try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeColor)}catch(e){}
+document.fonts&&document.fonts.ready&&document.fonts.ready.then(all);
+all();
+})();
+</script>
+
+<script>
+/* Tradução automática (Tradutor embutido do Chrome): traduz textos novos ao editar e guarda no conteúdo */
+(function(){
+var P='site/i18n',db=null,owner=false,busy=false,stored=[],E={},AUTO={},tmr=null,hide=null,lastFail='';
+var st=null,bt=null;
+var ROOTS='.banner,#hist,#proj,#faco,#audit,#contato',SKIPSEL='script,style,.iacts,.addp,.bedit,.ctl .nav';
+var PROTECT={'3AM IT Services · Itaú · TJMG · MPRJ':1,'Certify':1,'ReguaMax':1,'GitHub':1,'LinkedIn':1,'SaaS':1};
+function has(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
+function say(m,keep){st=st||document.getElementById('pe-tr-st');if(!st)return;st.textContent=m||'';st.hidden=!m;clearTimeout(hide);if(m&&!keep)hide=setTimeout(function(){st.hidden=true},14000)}
+function skip(k){
+ if(!k||has(T,k)||PROTECT[k])return true;
+ if(!/[A-Za-zÀ-ÿ]{3,}/.test(k)||/@|:\/\//.test(k))return true;
+ if(!/\s/.test(k)&&(/[a-z][A-Z]/.test(k)||/\d/.test(k)||/^[a-z0-9._-]+$/.test(k)))return true;
+ return PAT.some(function(p){return p[0].test(k)});
+}
+function pending(){
+ var seen={},out=[];
+ document.querySelectorAll(ROOTS).forEach(function(r){
+  var w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT),n;
+  while(n=w.nextNode()){
+   var p=n.parentNode;if(!p||(p.closest&&p.closest(SKIPSEL)))continue;
+   var o=(typeof orig!=='undefined'&&orig.get(n))?orig.get(n).o:n.nodeValue,k=(o||'').trim();
+   if(!seen[k]&&!skip(k)){seen[k]=1;out.push(k)}
+  }
+ });
+ return out;
+}
+function merge(list){
+ (list||[]).forEach(function(x){
+  if(!x||!x[0])return;
+  if(!has(T,x[0])||AUTO[x[0]]){T[x[0]]=[x[1]||x[0],x[2]||x[0]];AUTO[x[0]]=1}
+ });
+ if(typeof curLang!=='undefined'&&curLang!=='pt'&&typeof applyLang==='function')applyLang();
+}
+function engine(l,dl){
+ if(E[l])return E[l];
+ var p=(async function(){
+  if(!('Translator' in self))throw new Error('nosupport');
+  var o={sourceLanguage:'pt',targetLanguage:l},a=await Translator.availability(o);
+  if(a==='unavailable')throw new Error('nosupport');
+  if(a!=='available'&&!dl)throw new Error('needclick');
+  o.monitor=function(m){m.addEventListener('downloadprogress',function(e){say('Baixando o tradutor PT→'+l.toUpperCase()+': '+Math.round((e.loaded||0)*100)+'%',true)})};
+  return Translator.create(o);
+ })();
+ E[l]=p;p.catch(function(){E[l]=null});
+ return p;
+}
+function clean(r,k){r=String(r==null?'':r).trim();return(!r||r.length>k.length*4+20)?k:r}
+async function run(dl){
+ if(busy||!owner||!db)return;
+ var list=pending();
+ if(!list.length){if(dl)say('Tudo já está traduzido ✓');return}
+ if(!dl&&list.join('|')===lastFail)return;
+ busy=true;
+ try{
+  say('Traduzindo '+list.length+' texto(s)…',true);
+  var en=await engine('en',dl),es=await engine('es',dl),add=[];
+  for(var i=0;i<list.length;i++){
+   try{
+    var a=clean(await en.translate(list[i]),list[i]),b=clean(await es.translate(list[i]),list[i]);
+    add.push([list[i],a,b]);
+   }catch(e){}
+   say('Traduzindo '+(i+1)+'/'+list.length+'…',true);
+  }
+  if(add.length){
+   var seen={};stored=add.concat(stored).filter(function(x){if(seen[x[0]])return false;seen[x[0]]=1;return true});
+   merge(add);
+   await db.doc(P).set({list:stored});
+  }
+  lastFail='';
+  say('Pronto: '+add.length+' texto(s) traduzido(s) para EN/ES ✓ Confira o resultado nos idiomas.');
+ }catch(e){
+  lastFail=list.join('|');
+  var m=String(e&&e.message||e);
+  if(m==='needclick')say('Clique em “Traduzir EN/ES” para baixar o tradutor do Chrome (só na 1ª vez).',true);
+  else if(m==='nosupport')say('Tradução automática indisponível aqui. Use o Chrome no computador, fora do canvas.',true);
+  else say('Falha ao traduzir: '+m,true);
+ }finally{busy=false}
+}
+function inBar(n){var e=n&&(n.nodeType===1?n:n.parentNode);return !!(e&&e.closest&&e.closest('#pe-bar'))}
+function init(){
+Promise.all([claude.use('db'),claude.use('user')]).then(function(r){
+ db=r[0];if(!db)return false;
+ db.doc(P).onSnapshot(function(s){var d=s.exists?s.data():null;stored=(d&&d.list)||[];merge(stored)},function(){});
+ var u=r[1];return u&&u.isOwner?u.isOwner():false;
+}).then(function(o){
+ owner=!!o;if(!owner)return;
+ bt=document.getElementById('pe-tr');if(bt){bt.hidden=false;bt.onclick=function(){run(true)}}
+ var sv=document.getElementById('e-save');
+ if(sv)sv.addEventListener('click',function(){engine('en',true).catch(function(){});engine('es',true).catch(function(){});setTimeout(function(){run(true)},700)});
+ setTimeout(function(){run(false)},1800);
+ new MutationObserver(function(recs){
+  if(busy||document.body.classList.contains('editing'))return;
+  if(recs.every(function(x){return inBar(x.target)}))return;
+  clearTimeout(tmr);tmr=setTimeout(function(){run(false)},3500);
+ }).observe(document.body,{childList:true,subtree:true,characterData:true});
+}).catch(function(){});
+}
+if(!window.claude||!claude.use)return;
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<script>
+(function(){
+var tm=null,prevOv='',tip=null,modal=null,lastBtn=null,HOV=!!(window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches);
+function editing(){return document.body.classList.contains('editing')}
+function chipsOf(pop){var c=pop&&pop.querySelector('.chips');if(!c)return null;var k=c.cloneNode(true);[k].concat([].slice.call(k.querySelectorAll('*'))).forEach(function(n){n.removeAttribute('data-ek');n.removeAttribute('data-ed');n.removeAttribute('contenteditable')});return k}
+function hideTip(){if(tip){tip.remove();tip=null}}
+function showTip(btn,pop){hideTip();if(modal||editing())return;var k=chipsOf(pop);if(!k)return;
+ tip=document.createElement('div');tip.className='infotip';tip.setAttribute('role','tooltip');
+ var h=document.createElement('div');h.className='infoh';h.textContent='Destaques';tip.appendChild(h);tip.appendChild(k);document.body.appendChild(tip);
+ var r=btn.getBoundingClientRect(),w=Math.min(380,innerWidth-24);tip.style.width=w+'px';
+ var left=Math.min(Math.max(12,r.right-w),innerWidth-w-12);tip.style.left=left+'px';
+ var th=tip.offsetHeight,top=r.bottom+8;if(top+th>innerHeight-12)top=Math.max(12,r.top-th-8);tip.style.top=top+'px'}
+function closeModal(){if(!modal)return;modal.remove();modal=null;document.body.style.overflow=prevOv;if(lastBtn){lastBtn.setAttribute('aria-expanded','false');try{lastBtn.focus({preventScroll:true})}catch(e){}}}
+function openModal(btn,pop,b){hideTip();closeModal();var k=chipsOf(pop);if(!k)return;lastBtn=btn;
+ var ov=document.createElement('div');ov.className='imodal';
+ var d=document.createElement('div');d.className='imodal-box';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Destaques');
+ var x=document.createElement('button');x.type='button';x.className='imodal-x';x.setAttribute('aria-label','Fechar');x.textContent='\u00d7';
+ var h=document.createElement('div');h.className='infoh';h.textContent='Destaques';
+ var t=b.querySelector('h3'),tt=null;if(t){tt=document.createElement('div');tt.className='imodal-t';tt.textContent=t.textContent}
+ d.appendChild(x);d.appendChild(h);if(tt)d.appendChild(tt);d.appendChild(k);ov.appendChild(d);document.body.appendChild(ov);modal=ov;
+ prevOv=document.body.style.overflow;document.body.style.overflow='hidden';btn.setAttribute('aria-expanded','true');
+ x.onclick=closeModal;ov.addEventListener('mousedown',function(e){if(e.target===ov)closeModal()});x.focus()}
+function decorate(){
+ document.querySelectorAll('.slide .body').forEach(function(b){
+  var btn=b.querySelector(':scope > .infob'),pop=b.querySelector(':scope > .infopop');
+  var ch=b.querySelector(':scope > .chips');
+  if(!ch){ if(pop&&!pop.querySelector('.chips')){pop.remove();if(btn)btn.remove()} if(!pop&&btn)btn.remove(); return }
+  if(!ch.children.length)return;
+  if(!btn){
+   btn=document.createElement('button');btn.type='button';btn.className='infob';btn.textContent='!';btn.setAttribute('aria-label','Mais informações');btn.setAttribute('aria-expanded','false');
+   pop=document.createElement('div');pop.className='infopop';pop.hidden=true;pop.setAttribute('role','dialog');
+   var h=document.createElement('div');h.className='infoh';h.textContent='Destaques';pop.appendChild(h);
+   b.appendChild(btn);b.appendChild(pop);
+   btn.onclick=function(e){e.stopPropagation();hideTip();
+    if(editing()){pop.hidden=!pop.hidden;btn.setAttribute('aria-expanded',String(!pop.hidden))}
+    else openModal(btn,pop,b)};
+   if(HOV){btn.addEventListener('mouseenter',function(){showTip(btn,pop)});btn.addEventListener('mouseleave',hideTip)}
+  }
+  if(pop&&ch.parentNode===b)pop.appendChild(ch);
+ });
+}
+function later(){clearTimeout(tm);tm=setTimeout(decorate,20)}
+document.addEventListener('click',function(e){if(!editing())return;document.querySelectorAll('.infopop:not([hidden])').forEach(function(p){if(!p.contains(e.target)){p.hidden=true;var bt=p.parentNode&&p.parentNode.querySelector(':scope > .infob');if(bt)bt.setAttribute('aria-expanded','false')}})});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){hideTip();closeModal()}});
+addEventListener('scroll',hideTip,true);addEventListener('resize',hideTip);
+new MutationObserver(later).observe(document.body,{childList:true,subtree:true});
+decorate();
+})();
+</script>
+
+<style id="contato-centralizado">
+#contato{text-align:center}
+#contato h2{text-align:center}
+#contato .card{max-width:440px;margin-left:auto;margin-right:auto;text-align:left}
+</style>
