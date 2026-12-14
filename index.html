@@ -964,6 +964,7 @@ function starRow(n,size){var w=el('span','stars');w.setAttribute('role','img');w
 function redraw(){if(cur&&sub==='aval'){var a=document.activeElement;if(!busy&&!(a&&(a.id==='rv-text'||a.id==='rv-name'||a.id==='rv-mail')))render()}}
 function allRows(){var m={};[rvA,rvM,rvAll].forEach(function(o){Object.keys(o).forEach(function(k){m[k]=o[k]})});return m}
 function pname(p){try{return(PROJ[p]&&PROJ[p].n)||p}catch(e){return p}}
+function avisar(r){try{fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:'lorinmr_mtfe',template_id:'lorinmr_mtfe',user_id:'5MOQ4NCzstfJZHSdN',template_params:{nome:r.name,nota:String(r.s),projeto:pname(r.proj),comentario:r.t||'(sem comentário)'}})}).catch(function(){})}catch(e){}}
 function fail(e){var c=e&&e.code||'';return c==='permission-denied'?'Sem permissão para essa ação.':'Não foi possível concluir. Tente de novo.'}
 function act(p,okMsg){busy=true;err='';note='';return p.then(function(){if(okMsg)note=okMsg}).catch(function(e){err=fail(e)}).then(function(){busy=false;if(sub==='aval')render()})}
 function subscribeUser(){
@@ -1038,7 +1039,7 @@ window.AVAL=function(body,proj){
   send.onclick=function(){
    if(d.s<1){err='Escolha de 1 a 5 estrelas.';render();return}
    var nome=(d.n||'').trim().slice(0,40)||'Visitante';store('aval_nome',nome);
-   act(fs.doc('avaliacoes/'+me+'_'+proj).set({uid:me,proj:proj,s:d.s,t:d.t.trim().slice(0,400),name:nome,at:Date.now(),status:'pendente'}),'Enviada! Ela aparece quando o dono aprovar.');
+   var dados={uid:me,proj:proj,s:d.s,t:d.t.trim().slice(0,400),name:nome,at:Date.now(),status:'pendente'};act(fs.doc('avaliacoes/'+me+'_'+proj).set(dados).then(function(){avisar(dados)}),'Enviada! Ela aparece quando o dono aprovar.');
   };
   row.appendChild(send);f.appendChild(row);body.appendChild(f);
  }else{
