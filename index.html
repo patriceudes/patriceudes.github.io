@@ -955,7 +955,7 @@ if(window.claude&&claude.use){
 (function(){
 var NS='http://www.w3.org/2000/svg';
 var FBC={apiKey:"AIzaSyATKxyNPgNsl719kigAom0Erj_-cdy_mfc",authDomain:"perfil-patric.firebaseapp.com",projectId:"perfil-patric",storageBucket:"perfil-patric.firebasestorage.app",messagingSenderId:"635297975507",appId:"1:635297975507:web:79330178e3b2a3c9c19826"};
-var auth=null,fs=null,me=null,owner=false,ownerMail='',gmail='',rvA={},rvM={},rvAll={},draft={},busy=false,err='',note='',status='load',unM=null,unAll=null;
+var ownerErr='',auth=null,fs=null,me=null,owner=false,ownerMail='',gmail='',rvA={},rvM={},rvAll={},draft={},busy=false,err='',note='',status='load',unM=null,unAll=null;
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){return ''}}
 function starSvg(on,size){var s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('width',size);s.setAttribute('height',size);s.setAttribute('aria-hidden','true');
  var p=document.createElementNS(NS,'polygon');p.setAttribute('points','12,2.5 14.9,8.8 21.8,9.5 16.6,14.2 18.1,21 12,17.5 5.9,21 7.4,14.2 2.2,9.5 9.1,8.8');
@@ -982,7 +982,7 @@ function init(){
   me=u.uid;
   if(u.isAnonymous){subscribeUser();redraw();return}
   gmail=(u.email||'').toLowerCase();
-  fs.doc('config/dono').get().then(function(d){owner=true;ownerMail=(d.exists&&d.data().email)||gmail}).catch(function(){owner=false}).then(function(){subscribeUser();if(sub==='aval'&&cur)render()});
+  fs.doc('config/dono').get().then(function(d){owner=true;ownerMail=(d.exists&&d.data().email)||gmail}).catch(function(e){owner=false;ownerErr=(e&&e.code)||String(e)}).then(function(){subscribeUser();if(sub==='aval'&&cur)render()});
  });
 }
 function login(){err='';note='';
@@ -993,7 +993,7 @@ function ownerPanel(body){
  var box=el('div','form rform');
  box.appendChild(el('label','','Painel do dono'));
  if(!gmail){body.appendChild(box);return}
- if(!owner){box.appendChild(el('p','rnote','A conta '+gmail+' não é a do dono desta página.'));var o=el('button','mini','Sair');o.type='button';o.onclick=logout;box.appendChild(o);body.appendChild(box);return}
+ if(!owner){box.appendChild(el('p','rnote','A conta '+gmail+' não é a do dono desta página.'+(ownerErr?' (erro: '+ownerErr+')':'')));var o=el('button','mini','Sair');o.type='button';o.onclick=logout;box.appendChild(o);body.appendChild(box);return}
  var pend=Object.keys(rvAll).map(function(k){var r=rvAll[k];r.id=k;return r}).filter(function(r){return r.status!=='aprovada'}).sort(function(a,b){return(b.at||0)-(a.at||0)});
  box.appendChild(el('p','rnote','Você está como dono ('+gmail+'). Pendentes de aprovação: '+pend.length+'.'));
  pend.forEach(function(r){
