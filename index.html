@@ -1676,3 +1676,101 @@ document.getElementById('ep-save').onclick=function(){var er=document.getElement
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ep.hidden)ep.hidden=true});
 })();
 </script>
+<!-- ===== FUNDO ANIMADO: luzes + rede de pontos (início) ===== -->
+<style>
+#fundo{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:-1;overflow:hidden;pointer-events:none;background:#0b0c22}
+#fundo i{position:absolute;width:max(420px,55vw);height:max(420px,55vw);border-radius:50%;opacity:.75;will-change:transform}
+#fundo .f1{background:radial-gradient(circle,#7c5cf0 0%,rgba(124,92,240,0) 68%);top:-130px;right:-150px;animation:fundo1 16s ease-in-out infinite alternate}
+#fundo .f2{background:radial-gradient(circle,#0fa98c 0%,rgba(15,169,140,0) 68%);top:22%;left:-210px;animation:fundo2 20s ease-in-out infinite alternate}
+#fundo .f3{background:radial-gradient(circle,#2f74e8 0%,rgba(47,116,232,0) 68%);bottom:-170px;right:-90px;animation:fundo3 18s ease-in-out infinite alternate}
+#fundo canvas{position:absolute;inset:0;width:100%;height:100%}
+#fundo.claro{background:#f3f3fb}
+#fundo.claro i{opacity:.28}
+@keyframes fundo1{to{transform:translate(-150px,110px) scale(1.2)}}
+@keyframes fundo2{to{transform:translate(160px,-70px) scale(1.15)}}
+@keyframes fundo3{to{transform:translate(-160px,-120px) scale(1.25)}}
+@media (prefers-reduced-motion:reduce){#fundo i{animation:none}}
+/* o topo antigo do site fica transparente para o fundo aparecer */
+.top{background:none!important;border-bottom-color:transparent!important}
+.top::before{display:none!important}
+</style>
+<div id="fundo" aria-hidden="true"><i class="f1"></i><i class="f2"></i><i class="f3"></i><canvas></canvas></div>
+<script>
+(function(){
+var PONTOS=90;  /* quantidade em uma tela de celular; em telas maiores aumenta sozinho */
+var RITMO=3;    /* 1 = calmo, 5 = rápido */
+var caixa=document.getElementById('fundo'),c=caixa.querySelector('canvas'),x=c.getContext('2d');
+var W=0,H=0,n=0,p=[],l=[],ult=0,prox=0,claro=false;
+var mq=matchMedia('(prefers-reduced-motion:reduce)');
+function tema(){
+  var bg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  claro=bg!==''&&bg!=='#080a18';
+  caixa.classList.toggle('claro',claro);
+  if(mq.matches&&W)desenhar(0);
+}
+function novo(){return{x:Math.random()*W,y:Math.random()*H,a:(Math.random()-.5)*14,b:(Math.random()-.5)*14,g:0,r:1.2+Math.random()*1.1}}
+function medir(){
+  var w=caixa.clientWidth,h=caixa.clientHeight;
+  if(!w||!h||(w===W&&h===H))return;
+  p.forEach(function(q){q.x*=w/W;q.y*=h/H});
+  W=w;H=h;
+  var d=Math.min(window.devicePixelRatio||1,2);
+  c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
+  n=Math.max(50,Math.min(240,Math.round(PONTOS*W*H/330000)));
+  while(p.length<n)p.push(novo());
+  p.length=n;
+  l=l.filter(function(e){return e.i<n&&e.j<n});
+  if(mq.matches)parada();
+}
+function ligar(pronta){
+  var i=Math.floor(Math.random()*n),op=[];
+  for(var j=0;j<n;j++){
+    if(j===i||Math.hypot(p[i].x-p[j].x,p[i].y-p[j].y)>=95)continue;
+    if(!l.some(function(e){return(e.i===i&&e.j===j)||(e.i===j&&e.j===i)}))op.push(j);
+  }
+  if(op.length)l.push({i:i,j:op[Math.floor(Math.random()*op.length)],f:pronta?1:0,t:0,v:1.5+Math.random()*2.5});
+}
+function parada(){l=[];for(var k=0;k<n*.6;k++)ligar(true);desenhar(0)}
+function desenhar(dt){
+  var s=dt*RITMO/3,linha=claro?'rgba(90,63,208,.38)':'rgba(190,180,255,.6)',ponto=claro?'rgba(90,63,208,.6)':'rgba(205,198,255,.9)';
+  var aceso=claro?'#0b8a70':'#8ff0d6',brilho=claro?'11,138,112':'94,234,200';
+  x.clearRect(0,0,W,H);
+  p.forEach(function(q){
+    q.x+=q.a*dt;q.y+=q.b*dt;
+    if(q.x<0)q.a=Math.abs(q.a);if(q.x>W)q.a=-Math.abs(q.a);
+    if(q.y<0)q.b=Math.abs(q.b);if(q.y>H)q.b=-Math.abs(q.b);
+    q.g=Math.max(0,q.g-dt*1.4);
+  });
+  x.lineWidth=1;x.strokeStyle=linha;
+  l=l.filter(function(e){
+    var A=p[e.i],B=p[e.j],ini=0,fim=1;
+    if(e.f===0){e.t+=s*1.8;if(e.t>=1){e.f=1;e.t=0;A.g=B.g=1}else fim=e.t}
+    else if(e.f===1){e.t+=s;if(e.t>e.v){e.f=2;e.t=0}}
+    else{e.t+=s*1.8;if(e.t>=1)return false;ini=e.t}
+    x.beginPath();
+    x.moveTo(A.x+(B.x-A.x)*ini,A.y+(B.y-A.y)*ini);
+    x.lineTo(A.x+(B.x-A.x)*fim,A.y+(B.y-A.y)*fim);
+    x.stroke();return true;
+  });
+  p.forEach(function(q){
+    if(q.g>0){x.fillStyle='rgba('+brilho+','+(.35*q.g)+')';x.beginPath();x.arc(q.x,q.y,7-3*q.g,0,7);x.fill()}
+    x.fillStyle=q.g>0?aceso:ponto;x.beginPath();x.arc(q.x,q.y,q.r+q.g*.8,0,7);x.fill();
+  });
+}
+function laco(t){
+  if(!mq.matches){
+    var dt=Math.min((t-ult)/1000||0,.05);ult=t;prox-=dt*RITMO/3;
+    for(var k=0;prox<=0&&k<5;k++){if(l.length<n*.75)ligar(false);prox+=5/n}
+    desenhar(dt);
+  }
+  requestAnimationFrame(laco); /* o navegador pausa sozinho com a aba escondida */
+}
+tema();medir();
+addEventListener('resize',medir);
+new MutationObserver(tema).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: light)').addEventListener('change',tema);
+mq.addEventListener('change',function(){if(mq.matches)parada()});
+requestAnimationFrame(laco);
+})();
+</script>
+<!-- ===== FUNDO ANIMADO (fim) ===== -->
