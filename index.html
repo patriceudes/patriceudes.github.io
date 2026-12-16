@@ -1676,30 +1676,32 @@ document.getElementById('ep-save').onclick=function(){var er=document.getElement
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ep.hidden)ep.hidden=true});
 })();
 </script>
+
 <!-- ===== FUNDO ANIMADO: luzes + rede de pontos (início) ===== -->
 <style>
-#fundo{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:-1;overflow:hidden;pointer-events:none;background:#0b0c22}
-#fundo i{position:absolute;width:max(420px,55vw);height:max(420px,55vw);border-radius:50%;opacity:.75;will-change:transform}
-#fundo .f1{background:radial-gradient(circle,#7c5cf0 0%,rgba(124,92,240,0) 68%);top:-130px;right:-150px;animation:fundo1 16s ease-in-out infinite alternate}
-#fundo .f2{background:radial-gradient(circle,#0fa98c 0%,rgba(15,169,140,0) 68%);top:22%;left:-210px;animation:fundo2 20s ease-in-out infinite alternate}
-#fundo .f3{background:radial-gradient(circle,#2f74e8 0%,rgba(47,116,232,0) 68%);bottom:-170px;right:-90px;animation:fundo3 18s ease-in-out infinite alternate}
-#fundo canvas{position:absolute;inset:0;width:100%;height:100%}
+#fundo{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:-1;overflow:hidden;contain:strict;pointer-events:none;background:#0b0c22}
+#fundo canvas{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
 #fundo.claro{background:#f3f3fb}
-#fundo.claro i{opacity:.28}
-@keyframes fundo1{to{transform:translate(-150px,110px) scale(1.2)}}
-@keyframes fundo2{to{transform:translate(160px,-70px) scale(1.15)}}
-@keyframes fundo3{to{transform:translate(-160px,-120px) scale(1.25)}}
-@media (prefers-reduced-motion:reduce){#fundo i{animation:none}}
-/* o topo antigo do site fica transparente para o fundo aparecer */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@supports (overflow:clip){html{overflow-x:clip}}
+/* topo sem o degradê antigo: fica só a rede */
 .top{background:none!important;border-bottom-color:transparent!important}
 .top::before{display:none!important}
+/* banners e cards translúcidos: .68 = quanto são sólidos (menor = mais transparente) */
+:root{--vidro:rgba(18,20,46,.68)}
+:root:has(#fundo.claro){--vidro:rgba(255,255,255,.7)}
+.app .banner,.app .seg,.app .slide,.app .card,#detail .pnav{background-color:var(--vidro)!important}
+/* botões dos projetos sólidos: roxo no que abre, neutro no que ainda não abre */
+.app .slide .btn{background:var(--surface2)!important;border:1px solid var(--accent)!important;color:var(--accent-text)!important}
+.app .slide a.btn[href]{background:var(--accent)!important;color:var(--on-accent)!important;box-shadow:0 6px 18px rgba(124,92,240,.35)}
 </style>
-<div id="fundo" aria-hidden="true"><i class="f1"></i><i class="f2"></i><i class="f3"></i><canvas></canvas></div>
+<div id="fundo" aria-hidden="true"><canvas id="fundo-luz"></canvas><canvas id="fundo-rede"></canvas></div>
 <script>
 (function(){
 var PONTOS=90;  /* quantidade em uma tela de celular; em telas maiores aumenta sozinho */
 var RITMO=3;    /* 1 = calmo, 5 = rápido */
-var caixa=document.getElementById('fundo'),c=caixa.querySelector('canvas'),x=c.getContext('2d');
+var caixa=document.getElementById('fundo'),c=document.getElementById('fundo-rede'),x=c.getContext('2d');
+var cl=document.getElementById('fundo-luz'),y=cl.getContext('2d'),tl=0;
 var W=0,H=0,n=0,p=[],l=[],ult=0,prox=0,claro=false;
 var mq=matchMedia('(prefers-reduced-motion:reduce)');
 function tema(){
@@ -1716,6 +1718,7 @@ function medir(){
   W=w;H=h;
   var d=Math.min(window.devicePixelRatio||1,2);
   c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
+  cl.width=Math.ceil(W/6);cl.height=Math.ceil(H/6);
   n=Math.max(50,Math.min(240,Math.round(PONTOS*W*H/330000)));
   while(p.length<n)p.push(novo());
   p.length=n;
@@ -1731,7 +1734,25 @@ function ligar(pronta){
   if(op.length)l.push({i:i,j:op[Math.floor(Math.random()*op.length)],f:pronta?1:0,t:0,v:1.5+Math.random()*2.5});
 }
 function parada(){l=[];for(var k=0;k<n*.6;k++)ligar(true);desenhar(0)}
+/* as luzes são pintadas dentro da tela, nada passa da largura do celular */
+function luz(cx,cy,r,cor){
+  var g=y.createRadialGradient(cx,cy,0,cx,cy,r);
+  g.addColorStop(0,'rgba('+cor+','+(claro?.28:.75)+')');g.addColorStop(1,'rgba('+cor+',0)');
+  y.fillStyle=g;y.fillRect(0,0,W,H);
+}
+function luzes(dt){
+  tl+=dt;
+  var r=Math.max(420,W*.55)*.36;
+  function vai(s){return(1-Math.cos(tl*Math.PI/s))/2}
+  var a=vai(16),b=vai(20),d=vai(18);
+  y.setTransform(cl.width/W,0,0,cl.height/H,0,0);
+  y.clearRect(0,0,W,H);
+  luz(W+150-r*1.39-150*a,-130+r*1.39+110*a,r*(1+.2*a),'124,92,240');
+  luz(-210+r*1.39+160*b,H*.22+r*1.39-70*b,r*(1+.15*b),'15,169,140');
+  luz(W+90-r*1.39-160*d,H+170-r*1.39-120*d,r*(1+.25*d),'47,116,232');
+}
 function desenhar(dt){
+  luzes(dt);
   var s=dt*RITMO/3,linha=claro?'rgba(90,63,208,.38)':'rgba(190,180,255,.6)',ponto=claro?'rgba(90,63,208,.6)':'rgba(205,198,255,.9)';
   var aceso=claro?'#0b8a70':'#8ff0d6',brilho=claro?'11,138,112':'94,234,200';
   x.clearRect(0,0,W,H);
