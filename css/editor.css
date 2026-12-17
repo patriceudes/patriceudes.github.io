@@ -1,0 +1,41 @@
+/* Modo de edição do dono */
+/* ===== Modo editor compacto ===== */
+body.editing{padding-bottom:84px}
+.efab{padding:8px 16px;font-size:14px;bottom:calc(12px + env(safe-area-inset-bottom,0px));right:max(12px,env(safe-area-inset-right,0px));box-shadow:0 4px 14px #0006}
+.ebar{padding:8px max(12px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));box-shadow:0 -6px 18px #0005}
+.ebar>*{max-width:900px}
+.emsg{margin:0 auto 6px;font-size:13px;line-height:1.3}
+.erow{gap:6px}
+.ebtn{padding:7px 14px;font-size:14px;border-radius:10px}
+.erow .mini{padding:7px 12px;font-size:13px;margin:0}
+.epanel{gap:3px;margin-bottom:8px;max-height:42vh;overflow:auto}
+.epanel label{font-size:12px}
+.epanel input,.epanel textarea,.epanel select{padding:7px 10px;font-size:16px;border-radius:10px}
+.epanel textarea{min-height:60px}
+.ib{height:30px;min-width:30px;padding:0 7px;margin-top:12px;border-radius:9px;font-size:12px;gap:4px}
+.ib svg{width:15px;height:15px}
+.iacts{gap:5px}
+.slide.tip>.iacts{top:10px;right:12px;gap:5px}
+.slide .body>.iacts{top:10px;right:14px}
+.slide .body:has(>.iacts)>.infob{right:84px;top:12px;width:28px;height:28px;font-size:15px}
+@media (max-width:899px){#au .slide.tip>.iacts{top:6px;right:8px}}
+.addp{margin-top:10px;padding:8px;font-size:14px;border-radius:12px;gap:6px}
+.addp svg{width:17px;height:17px}
+.bedit{top:8px;right:8px;width:30px;height:30px;border-radius:10px}
+.bedit svg{width:15px;height:15px}
+.pm{padding:10px max(10px,env(safe-area-inset-right,0px)) 10px max(10px,env(safe-area-inset-left,0px))}
+.pm .box{padding:12px 14px;border-radius:16px;max-width:440px}
+.pmt{font-size:17px;margin-bottom:4px}
+body.editing [data-ek]{outline-offset:2px}
+
+#epanel:not([hidden]){position:fixed;z-index:60;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);box-sizing:border-box;overflow:auto;margin:0;padding:16px;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 0 0 100vmax rgba(5,6,20,.62),0 24px 60px #0007}
+#epanel label{font-size:13px;margin-top:6px}
+#contato{text-align:center}
+#contato h2{text-align:center}
+#contato .card{max-width:440px}
+#contato .card{margin-left:auto;margin-right:auto;text-align:left}
+#contato #e-contact-open{display:block;margin:14px auto 0!important}
+#contato #e-contact-open[hidden]{display:none}
+#epanel .epbtns{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+#epanel .epbtns .mini{margin:0;padding:8px 14px;font-size:14px}
+#epanel .epbtns .ebtn{padding:8px 18px}

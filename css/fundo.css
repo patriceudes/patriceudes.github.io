@@ -1,0 +1,19 @@
+/* Fundo animado (luzes e rede) e transparência dos banners */
+#fundo{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:-1;overflow:hidden;contain:strict;pointer-events:none;background:#0b0c22}
+#fundo canvas{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
+#fundo.claro{background:#f3f3fb}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@supports (overflow:clip){html{overflow-x:clip}}
+/* topo sem o degradê antigo: fica só a rede */
+.top{background:none!important;border-bottom-color:transparent!important}
+.top::before{display:none!important}
+/* banners e cards translúcidos: .68 = quanto são sólidos (menor = mais transparente) */
+:root{--vidro:rgba(18,20,46,.68)}
+:root:has(#fundo.claro){--vidro:rgba(255,255,255,.7)}
+.app .banner,.app .seg,.app .slide,.app .card,#detail .form{background-color:var(--vidro)!important}
+#detail .pnav{background:none!important}
+@media (min-width:900px){#detail .pnav{background:var(--vidro)!important}#detail .pnav .seg{background:none!important}}
+body.in-detail #efab{display:none}
+/* botões dos projetos sólidos: roxo no que abre, neutro no que ainda não abre */
+.app .slide .btn{background:var(--surface2)!important;border:1px solid var(--accent)!important;color:var(--accent-text)!important}
+.app .slide a.btn[href]{background:var(--accent)!important;color:var(--on-accent)!important;box-shadow:0 6px 18px rgba(124,92,240,.35)}
