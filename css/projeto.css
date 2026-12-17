@@ -56,3 +56,16 @@ body.in-detail .banner .pbanner{display:block}
  .dsub.pt .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media (min-width:1200px){.dsub.pt .grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+/* Ações do dono em cada print: editar legenda e excluir */
+.pacts{display:flex;gap:6px;flex:none}
+.pacts[hidden],.phd figcaption[hidden]{display:none!important}
+.pacts .lapis{display:grid;place-items:center}
+.legf{display:flex;gap:6px;flex:1;min-width:0}
+.legf input{flex:1;min-width:0;width:0;box-sizing:border-box;background:var(--surface2);border:1px solid var(--accent);color:var(--text);border-radius:10px;padding:4px 8px;font:400 16px/1.3 inherit;font-family:inherit}
+@media (max-width:899px){
+ .dsub.pt .grid .phd:has(.pacts){flex-wrap:wrap}
+ .dsub.pt .grid .phd:has(.pacts) figcaption{flex:1 1 calc(100% - 40px)}
+ .pacts{flex:1 0 100%;justify-content:flex-end}
+ .dsub.pt .grid .pacts .mini{min-width:38px;min-height:32px}
+}

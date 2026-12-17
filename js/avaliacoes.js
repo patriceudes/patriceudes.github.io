@@ -31,7 +31,7 @@ function starSvg(on,size){var s=document.createElementNS(NS,'svg');s.setAttribut
  var p=document.createElementNS(NS,'polygon');p.setAttribute('points','12,2.5 14.9,8.8 21.8,9.5 16.6,14.2 18.1,21 12,17.5 5.9,21 7.4,14.2 2.2,9.5 9.1,8.8');
  p.style.fill=on?'var(--star)':'none';p.style.stroke='var(--star)';p.style.strokeWidth='1.8';p.style.strokeLinejoin='round';s.appendChild(p);return s}
 function starRow(n,size){var w=el('span','stars');w.setAttribute('role','img');w.setAttribute('aria-label',n+' de 5 estrelas');for(var i=1;i<=5;i++)w.appendChild(starSvg(i<=n,size||18));return w}
-function redraw(){if(cur&&(sub==='aval'||sub==='prints')){var a=document.activeElement;if(!busy&&!(a&&(a.id==='rv-text'||a.id==='rv-name'||a.id==='rv-mail'||a.id==='pr-cap'||a.id==='pr-dir')))render()}}
+function redraw(){if(cur&&(sub==='aval'||sub==='prints')){var a=document.activeElement;if(!busy&&!(a&&(a.id==='rv-text'||a.id==='rv-name'||a.id==='rv-mail'||a.id==='pr-cap'||a.id==='pr-leg'||a.id==='pr-dir')))render()}}
 function allRows(){var m={};[rvA,rvM,rvAll].forEach(function(o){Object.keys(o).forEach(function(k){m[k]=o[k]})});return m}
 function pname(p){try{return(PROJ[p]&&PROJ[p].n)||p}catch(e){return p}}
 function avisar(r){try{fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:'lorinmr_mtfe',template_id:'lorinmr_mtfe',user_id:'5MOQ4NCzstfJZHSdN',template_params:{nome:r.name,nota:String(r.s),projeto:pname(r.proj),comentario:r.t||'(sem comentário)'}})}).catch(function(){})}catch(e){}}
@@ -87,6 +87,12 @@ window.PRINTS_API={
    return fs.collection('prints').doc(id).set({proj:pr,t:t,u:u,pasta:pa,at:Date.now()});
   });
  },
+ rename:function(id,t){
+  t=String(t||'').trim().slice(0,100);
+  if(!fs||!owner||!id)return Promise.reject({code:'permission-denied'});
+  if(!t)return Promise.reject({code:'invalid-argument'});
+  return fs.collection('prints').doc(String(id)).update({t:t});
+ },
  remove:function(id){
   if(!fs||!owner||!id)return Promise.reject({code:'permission-denied'});
   return fs.collection('prints').doc(String(id)).delete();
@@ -122,7 +128,7 @@ function ownerPanel(body){
  box.appendChild(el('p','rnote','Atenção: ao trocar, só a nova conta poderá aprovar e excluir.'));
  var row2=el('div','rbtns');
  var sv=el('button','mini','Salvar e-mail');sv.type='button';sv.onclick=function(){var v=inp.value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){err='E-mail inválido.';render();return}ownerMail=v;act(fs.doc('config/dono').set({email:v}),'E-mail salvo.')};
- var out=el('button','mini','Sair');out.type='button';out.onclick=logout;row2.appendChild(sv);row2.appendChild(out);box.appendChild(row2);
+ row2.appendChild(sv);box.appendChild(row2);
  body.appendChild(box);
 }
 window.AVAL=function(body,proj){
@@ -179,7 +185,6 @@ window.AVAL=function(body,proj){
   body.appendChild(box);
  }
  if(owner)ownerPanel(body);
- else if(gmail){var sr=el('div','rbtns');sr.style.marginTop='18px';sr.style.alignItems='center';sr.appendChild(el('p','rnote',gmail));var sb=el('button','mini','Sair');sb.type='button';sb.onclick=logout;sr.appendChild(sb);body.appendChild(sr)}
 };
 init();
 })();
