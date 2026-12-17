@@ -45,3 +45,14 @@ body.in-detail .banner .pbanner{display:block}
 .slide .body .btn{box-sizing:border-box}.slide .body div:not(.iacts)>.btn{flex:1 1 0;min-width:0;text-align:center;justify-content:center;padding-left:6px;padding-right:6px;font-size:15px}
 
 #au .slide>p:not(.meta){display:none!important}@media (min-width:900px){#au.tl .slide.tip{display:block;padding-right:110px}}
+
+/* Prints: até 5 por fileira, numerados na ordem em que foram anexados */
+.dsub.pt .grid{counter-reset:print}
+.dsub.pt .grid figure{counter-increment:print}
+.dsub.pt .grid .phd::before{content:counter(print);flex:none;box-sizing:border-box;min-width:26px;height:26px;padding:0 6px;border-radius:13px;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-size:13px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.dsub.pt .grid .phd{gap:8px;padding-left:9px}
+@media (min-width:900px){
+ #detail:has(.dsub.pt){max-width:1280px}
+ .dsub.pt .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (min-width:1200px){.dsub.pt .grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
