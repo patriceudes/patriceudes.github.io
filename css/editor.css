@@ -39,3 +39,16 @@ body.editing [data-ek]{outline-offset:2px}
 #epanel .epbtns{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 #epanel .epbtns .mini{margin:0;padding:8px 14px;font-size:14px}
 #epanel .epbtns .ebtn{padding:8px 18px}
+
+/* Modo de edição: o que pode ser tocado fica marcado */
+#e-cancel,#e-save{display:none!important}
+#xm textarea{min-height:110px;font-size:16px}
+#xm{z-index:60}
+body.editing :is(.banner .hero,.pbanner,.lead,.asub,h2,.stat,.slide,.links,figcaption,.pdir strong,.seg [aria-selected="true"],.btn){cursor:text}
+body.editing :is(.pbanner,.lead,.asub,figcaption,.pdir strong,.slide .btn,.links){outline:1px dashed var(--accent-text);outline-offset:3px;border-radius:4px}
+body.editing .seg [aria-selected="true"]{outline:1px dashed var(--on-accent);outline-offset:-5px}
+@media (hover:hover){body.editing :is(.slide,.links,.btn,[data-ek],.lead):hover{outline:2px solid var(--accent)}}
+.banner .pbanner .bedit{display:grid;place-items:center}
+.pdir-tx strong{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+.pdir .lapis{display:grid;place-items:center;min-height:26px}
+.pdirs:has(.lapis){grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}

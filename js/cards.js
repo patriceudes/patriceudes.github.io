@@ -31,6 +31,7 @@ function openT(car,id,seed){editCar=car;editId=id;var x=id?(ov[car][id]||seed||n
  tt.textContent=id?CFG[car].editT:CFG[car].newT;
  tfT.value=x?(x.tag||''):'';tfN.value=x?(x.n||''):'';tfM.value=x?(x.meta||''):'';tfD.value=x?(x.d||''):'';
  tfR.hidden=!CFG[car].meta;tfMsg.textContent='';tfOk.disabled=false;tm.hidden=false;tfN.focus()}
+window.EDIT_CARD=function(car,id){if(!owner||!CFG[car])return;openT(car,id,SNT[car][id]?seedOfT(SNT[car][id]):null)};
 function closeT(){tm.hidden=true;editId=null;editCar=null}
 document.getElementById('tf-x').onclick=closeT;
 tm.onclick=function(e){if(e.target===tm)closeT()};

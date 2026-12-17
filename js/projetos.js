@@ -92,6 +92,8 @@ function openForm(id,seed){
  icoRaw=x&&x.ico?x.ico:'';fF.value='';refreshIco();
  pm.hidden=false;fN.focus();
 }
+/* abre a edição de um projeto de qualquer lugar do site */
+window.EDIT_PROJETO=function(id){if(!owner||!id)return;openForm(id,SN[id]?seedOf(SN[id]):null)};
 function closeForm(){pm.hidden=true;editId=null}
 addp.onclick=function(){openForm(null)};
 restp.onclick=function(){if(!db)return;Object.keys(gone).forEach(function(id){db.doc('projects/'+id).delete().catch(function(){})})};

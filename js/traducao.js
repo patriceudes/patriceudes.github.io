@@ -3,7 +3,7 @@
 (function(){
 var P='site/i18n',db=null,owner=false,busy=false,stored=[],E={},AUTO={},tmr=null,hide=null,lastFail='';
 var st=null,bt=null;
-var ROOTS='.banner,#hist,#proj,#faco,#audit,#contato',SKIPSEL='script,style,.iacts,.addp,.bedit,.ctl .nav';
+var ROOTS='.seg,.banner,#hist,#proj,#faco,#audit,#contato',SKIPSEL='script,style,.iacts,.addp,.bedit,.ctl .nav';
 var PROTECT={'3AM IT Services · Itaú · TJMG · MPRJ':1,'Certify':1,'ReguaMax':1,'GitHub':1,'LinkedIn':1,'SaaS':1};
 function has(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
 function say(m,keep){st=st||document.getElementById('pe-tr-st');if(!st)return;st.textContent=m||'';st.hidden=!m;clearTimeout(hide);if(m&&!keep)hide=setTimeout(function(){st.hidden=true},14000)}
@@ -87,7 +87,7 @@ Promise.all([claude.use('db'),claude.use('user')]).then(function(r){
  owner=!!o;if(!owner)return;
  bt=document.getElementById('pe-tr');if(bt){bt.hidden=false;bt.onclick=function(){run(true)}}
  var sv=document.getElementById('e-save');
- if(sv)sv.addEventListener('click',function(){engine('en',true).catch(function(){});engine('es',true).catch(function(){});setTimeout(function(){run(true)},700)});
+ [sv,document.getElementById('ed-fim')].forEach(function(b){if(b)b.addEventListener('click',function(){engine('en',true).catch(function(){});engine('es',true).catch(function(){});setTimeout(function(){run(true)},700)})});
  setTimeout(function(){run(false)},1800);
  new MutationObserver(function(recs){
   if(busy||document.body.classList.contains('editing'))return;

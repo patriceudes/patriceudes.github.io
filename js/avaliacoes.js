@@ -105,6 +105,12 @@ window.PRINTS_API={
   var id='pf_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,6);
   return fs.collection('print_pastas').doc(id).set({proj:pr,n:nm,parent:par,at:Date.now()});
  },
+ renameFolder:function(id,n){
+  n=String(n||'').trim().slice(0,40);
+  if(!fs||!owner||!id)return Promise.reject({code:'permission-denied'});
+  if(!n)return Promise.reject({code:'invalid-argument'});
+  return fs.collection('print_pastas').doc(String(id)).update({n:n});
+ },
  removeFolder:function(proj,id){
   if(!fs||!owner||!id)return Promise.reject({code:'permission-denied'});
   var c=this.counts(proj,String(id));

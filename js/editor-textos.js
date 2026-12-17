@@ -31,13 +31,14 @@ function applyContent(d){
 function setEditing(on){
  editing=on;document.body.classList.toggle('editing',on);
  els.forEach(function(e){
-  if(on){try{e.contentEditable='plaintext-only'}catch(x){}if(e.contentEditable!=='plaintext-only'){try{e.contentEditable='true'}catch(y){}}}
-  else e.removeAttribute('contenteditable');
+  e.removeAttribute('contenteditable');
  });
  ebar.hidden=!on;fab.hidden=on||!canEdit;cbtn.hidden=on||!canEdit;epanel.hidden=true;
- if(on){var v=eff(saved.contact);fg.value=v.github;document.getElementById('ef-gu').value=ghUrl(v);fl.value=v.linkedin;fe.value=v.email;emsg.textContent='Toque em qualquer texto para editar.'}
+ if(on){var v=eff(saved.contact);fg.value=v.github;document.getElementById('ef-gu').value=ghUrl(v);fl.value=v.linkedin;fe.value=v.email;emsg.textContent='Toque em qualquer texto para editar. Para renomear uma aba, toque nela quando já estiver aberta.'}
 }
 fab.onclick=function(){setEditing(true)};
+document.getElementById('ed-fim').onclick=function(){setEditing(false)};
+window.EDIT_EK=function(k,v){var t=Object.assign({},saved.t),c=saved.contact||{};if(v===null)delete t[k];else t[k]=v;return db.doc('site/content').set({t:t,contact:c}).then(function(){applyContent({t:t,contact:c})})};
 cbtn.onclick=function(){setEditing(true);epanel.hidden=false;fg.focus()};
 document.getElementById('e-contact').onclick=function(){epanel.hidden=!epanel.hidden};
 document.getElementById('e-cancel').onclick=function(){applyContent({t:saved.t,contact:saved.contact});setEditing(false)};
@@ -60,7 +61,7 @@ if(window.claude&&claude.use){
  claude.use('db').then(function(d){
   if(!d)return;
   db=d;
-  d.doc('site/content').onSnapshot(function(s){if(editing)return;applyContent(s.exists?s.data():null)},function(){});
+  d.doc('site/content').onSnapshot(function(s){applyContent(s.exists?s.data():null)},function(){});
   return claude.use('user').then(function(u){return u?u.isOwner():false}).then(function(o){canEdit=!!o;fab.hidden=editing||!canEdit;cbtn.hidden=editing||!canEdit});
  }).catch(function(){});
 }

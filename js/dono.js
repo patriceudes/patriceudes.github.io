@@ -15,15 +15,16 @@ b.onclick=function(e){
  if(!m.hidden){fechar();return}
  if(!DONO.gmail()){if(window.PRINTS_API&&PRINTS_API.hasAuth()){DONO.pedi=true;PRINTS_API.login()}else DONO.aviso('O login não carregou. Recarregue a página e tente de novo.');return}
  m.textContent='';var p=document.createElement('p');p.textContent=DONO.gmail();m.appendChild(p);
- if(DONO.ok()){item('Editar textos',clicar('efab'));item('Editar banner',clicar('bedit'));item('Editar contato',clicar('e-contact-open'))}
+ if(DONO.ok()){item('Editar textos',function(){document.getElementById('efab').click()});item(document.body.classList.contains('in-detail')?'Editar projeto':'Editar banner',function(){if(document.body.classList.contains('in-detail'))EDIT_PROJETO(cur);else document.getElementById('bedit').click()});item('Editar contato',clicar('e-contact-open'))}
  item('Sair',function(){PRINTS_API.logout()});
  m.hidden=false;b.setAttribute('aria-expanded','true')};
 document.getElementById('lang').addEventListener('click',fechar);
 document.addEventListener('click',fechar);
 /* edita sempre em português, para uma tradução não ser salva no lugar do texto original */
 document.addEventListener('click',function(e){
- if(curLang!=='pt'&&e.target.closest&&e.target.closest('#efab,#bedit,#e-contact-open,.ib.ed')){var pt=document.querySelector('#menu [data-l="pt"]');if(pt)pt.click()}
+ if(curLang!=='pt'&&e.target.closest&&e.target.closest('#efab,#e-contact-open,.bedit,.ib.ed,.lapis,#donom')){var pt=document.querySelector('#menu [data-l="pt"]');if(pt)pt.click()}
 },true);
+T['Vídeos']=T['Vídeos']||['Videos','Videos'];T['Prints']=T['Prints']||['Screenshots','Capturas'];T['Avaliações']=T['Avaliações']||['Reviews','Opiniones'];T['Voltar']=T['Voltar']||['Back','Volver'];
 T['Entrar com Google']=['Sign in with Google','Entrar con Google'];
 T['Entre com sua conta Google para avaliar. Seu e-mail não é publicado.']=['Sign in with your Google account to leave a review. Your email is not published.','Entra con tu cuenta de Google para opinar. Tu correo no se publica.'];
 T['Sua avaliação aparece na hora. Você pode editar, mas não excluir. Seu e-mail não é publicado.']=['Your review appears right away. You can edit it, but not delete it. Your email is not published.','Tu opinión aparece al instante. Puedes editarla, pero no eliminarla. Tu correo no se publica.'];
